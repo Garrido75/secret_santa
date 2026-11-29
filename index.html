@@ -62,10 +62,6 @@ main {
 .screen.enter { animation: rise .5s ease-out; }
 @keyframes rise { from { opacity: .2; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
-.demo {
-  font-size: .8rem; font-weight: 500; color: var(--night);
-  background: var(--gold-soft); border-radius: 999px; padding: 4px 14px;
-}
 .star { width: 64px; height: 64px; }
 h1 {
   font-size: clamp(2.3rem, 11vw, 3.4rem); line-height: 1.05; margin: 0;
@@ -156,13 +152,12 @@ p.lead { font-size: 1.15rem; color: var(--muted); margin: 0; max-width: 24rem; t
 <main>
   <!-- 1. Confirmar quem é -->
   <section class="screen" id="s-hello">
-    <span class="demo" id="demo-tag" hidden>Teste com nomes de exemplo</span>
     <svg class="star" viewBox="0 0 64 64" aria-hidden="true"><path fill="#e8b54a" d="M32 3l8.6 18.6 20.4 2.3-15.2 13.8 4.2 20.1L32 47.6 14 57.8l4.2-20.1L3 23.9l20.4-2.3z"/></svg>
-    <h1>Olá,<span class="name" id="hello-name">Avó Maria</span></h1>
+    <h1>Olá,<span class="name" id="hello-name"></span></h1>
     <p class="ask">És tu?</p>
     <button class="btn" id="btn-yes" type="button">Sim, sou eu</button>
     <button class="link" id="btn-no" type="button">Não sou eu</button>
-    <p class="note" id="not-me" hidden>Este link é só para <b id="not-me-name">Avó Maria</b>. Pede o teu link a quem está a organizar o amigo secreto.</p>
+    <p class="note" id="not-me" hidden>Este link é só para <b id="not-me-name"></b>. Pede o teu link a quem está a organizar o amigo secreto.</p>
   </section>
 
   <!-- 2. Tômbola -->
@@ -220,7 +215,6 @@ p.lead { font-size: 1.15rem; color: var(--muted); margin: 0; max-width: 24rem; t
       </svg>
     </div>
     <button class="btn" id="btn-spin" type="button">Rodar a tômbola!</button>
-    <span class="ver">versão 7</span>
   </section>
 
   <!-- Link inválido -->
@@ -235,7 +229,7 @@ p.lead { font-size: 1.15rem; color: var(--muted); margin: 0; max-width: 24rem; t
     <div class="roll" aria-hidden="true"></div>
     <div class="paper" id="paper" role="status" aria-live="polite">
       <p class="small">O teu amigo secreto é</p>
-      <p class="who" id="who">Tio Paulo</p>
+      <p class="who" id="who"></p>
       <p class="gift">Prenda de pelo menos <span id="min">25</span>€ 🎁</p>
       <p class="hush">Guarda segredo! 🤫</p>
     </div>
@@ -274,21 +268,15 @@ p.lead { font-size: 1.15rem; color: var(--muted); margin: 0; max-width: 24rem; t
     for (var i = 0; i < raw.length; i++) bytes[i] = raw[i] ^ k[i % k.length];
     return JSON.parse(new TextDecoder().decode(bytes));
   }
-  function encode(obj) { // used by the organizer page later; kept here so both match
-    var bytes = new TextEncoder().encode(JSON.stringify(obj)), k = new TextEncoder().encode(KEY), s = "";
-    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i] ^ k[i % k.length]);
-    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  }
-  window.amigoSecretoEncode = encode;
+
 
   var $ = function (id) { return document.getElementById(id); };
   var data = null, hash = location.hash.slice(1);
   if (hash) {
     try { data = decode(hash); if (!data || !data.n || !data.g) data = null; } catch (e) { data = null; }
     if (!data) { $("s-hello").hidden = true; $("s-bad").hidden = false; return; }
-  } else {
-    data = { n: "Avó Maria", g: "Tio Paulo", m: 25 };
-    $("demo-tag").hidden = false;
+  } else {                                  // opened without a personal code
+    $("s-hello").hidden = true; $("s-bad").hidden = false; return;
   }
   var min = data.m || 25;
 
